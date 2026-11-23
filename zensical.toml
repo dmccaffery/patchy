@@ -32,6 +32,7 @@ nav = [
     { "Finding lifecycle" = "concepts/lifecycle.md" },
     { "Issue labels" = "concepts/issue-labels.md" },
     { "Isolation model" = "concepts/isolation.md" },
+    { "Agent runtime decision" = "concepts/agent-runtime.md" },
     { "Remote evaluation" = "concepts/evaluation.md" },
   ] },
   { "Integrations" = [
