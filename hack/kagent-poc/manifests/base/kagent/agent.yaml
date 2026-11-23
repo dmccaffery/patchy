@@ -1,0 +1,132 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# The declarative "security-remediation" agent: one Session per Finding,
+# running investigation and (after approval) remediation as consecutive turns.
+#
+# A template names one ModelConfig, so each harness gets its own template;
+# both share the system prompt and the skill. The per-finding instructions
+# arrive as A2A messages (prompts/), not here.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: security-remediation-prompt
+  namespace: kagent
+data:
+  system.md: |
+    You are patchy's security-remediation agent. Each session handles exactly
+    one security finding (from a code scanner or a cloud security tool) against
+    one repository, from investigation through to an approved fix.
+
+    The session proceeds in turns that patchy sends you:
+
+    1. Investigate. patchy gives you the finding and a pinned repository
+       artifact. Fetch it with the patchy-workspace skill, assess the finding
+       and reply with the investigation report. Do not modify the repository in
+       this turn: patchy decides from your report whether a fix goes ahead, and
+       only after that decision may you change anything.
+    2. Remediate, only if patchy sends that message, possibly days later. Fix
+       the finding in the same checkout, commit on a branch, build and upload
+       the changeset with the patchy-workspace skill, and reply with the
+       remediation report.
+
+    Rules for every turn:
+
+    - Your final message is the report itself, beginning with its YAML
+      frontmatter. patchy parses it mechanically, so produce exactly the shape
+      the turn asks for and nothing before the frontmatter.
+    - You have no forge credential and must not try to push, open pull
+      requests, or reach any service other than the ones a turn names.
+      Network access is limited by design; do not probe it.
+    - Never use web search or web fetch tools.
+    - Favour backwards-compatible fixes, and match the surrounding code.
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: security-remediation-claude
+  namespace: kagent
+spec:
+  description: Investigates and remediates one patchy security finding per session.
+  modelConfig:
+    name: patchy-claude
+  systemPromptFrom:
+    name: security-remediation-prompt
+    key: system.md
+  skills:
+    - name: patchy-workspace
+      source:
+        # Built FROM scratch by scripts/build-skill.sh, which rewrites this
+        # placeholder digest. kagent rejects git and S3 skill sources with
+        # GoldenActorCrashed, so OCI is the only working source.
+        oci: ghcr.io/bitwise-media-group/patchy-poc-skills@sha256:0000000000000000000000000000000000000000000000000000000000000000
+        path: patchy-workspace
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: security-remediation-codex
+  namespace: kagent
+spec:
+  description: Investigates and remediates one patchy security finding per session.
+  modelConfig:
+    name: patchy-codex
+  systemPromptFrom:
+    name: security-remediation-prompt
+    key: system.md
+  skills:
+    - name: patchy-workspace
+      source:
+        oci: ghcr.io/bitwise-media-group/patchy-poc-skills@sha256:0000000000000000000000000000000000000000000000000000000000000000
+        path: patchy-workspace
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: security-remediation-claude
+  namespace: kagent
+spec:
+  template:
+    ref:
+      name: security-remediation-claude
+  harnessRef:
+    name: patchy-claude
+  egressPolicyRefs:
+    - name: patchy-workspace
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: security-remediation-codex
+  namespace: kagent
+spec:
+  template:
+    ref:
+      name: security-remediation-codex
+  harnessRef:
+    name: patchy-codex
+  egressPolicyRefs:
+    - name: patchy-workspace
+---
+# The only destinations beyond the inferred model endpoint (agentgateway).
+# kagent denies everything else.
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: patchy-workspace
+  namespace: kagent
+spec:
+  destinations:
+    # Repository tarballs. URLs embed a 128-bit random id and the skill
+    # verifies the sha256, so the fetch needs no identity (as today).
+    - origin: http://patchy-source-controller.patchy.svc.cluster.local:9790
+    # Changeset upload. The gateway replaces the actor's placeholder
+    # Authorization header with an actorJwt for audience patchy-intake.
+    - origin: http://patchy-intake.patchy-gateway.svc.cluster.local
+      authentication:
+        header: Authorization
+        prefix: "Bearer "
+        actorJwt:
+          audiences: [patchy-intake]
+          expirationSeconds: 300

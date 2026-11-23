@@ -1,0 +1,46 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# Lets agentgateway fetch Substrate's actorJwt JWKS from
+# https://idp.ate-system.svc/openid/v1/jwks.
+#
+# That Service presents a certificate from Substrate's private CA (signer
+# servicedns.podcert.ate.dev/identity), published as a ClusterTrustBundle.
+# agentgateway's caCertificateRefs read a ConfigMap, so scripts/sync-ate-ca.sh
+# copies the live bundle into ConfigMap ate-servicedns-ca. The bundle rotates:
+# in the PoC re-run the script after a Substrate CA rotation; Phase 2 needs a
+# controller for this (trust-manager can sync a ClusterTrustBundle).
+---
+# Backend TLS for the idp Service. A policy must live with its target.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: patchy-idp-tls
+  namespace: ate-system
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: idp
+  backend:
+    tls:
+      caCertificateRefs:
+        - name: ate-servicedns-ca
+          key: ca.crt
+      sni: idp.ate-system.svc
+---
+# The JWT policies in patchy-gateway reference this Service across namespaces.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: patchy-gateway-jwks
+  namespace: ate-system
+spec:
+  from:
+    - group: agentgateway.dev
+      kind: AgentgatewayPolicy
+      namespace: patchy-gateway
+  to:
+    - group: ""
+      kind: Service
+      name: idp

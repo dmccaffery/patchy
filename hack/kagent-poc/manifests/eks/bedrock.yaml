@@ -1,0 +1,53 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# Claude on Amazon Bedrock, signed by agentgateway with the model gateway's
+# own workload identity (IRSA, or EKS Pod Identity). No AWS key exists
+# anywhere: auth.aws {} uses the ambient credential chain.
+#
+# RuntimeOnly + AGENTGATEWAY_BEDROCK_RUNTIME_CONVERSE=false (base gateway.yaml)
+# sends Claude Code's Messages requests to bedrock-runtime's native
+# /anthropic/v1/messages, untranslated.
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: bedrock
+  namespace: patchy-gateway
+spec:
+  ai:
+    provider:
+      bedrock:
+        region: us-east-1
+        endpointPreference: RuntimeOnly
+  policies:
+    auth:
+      aws: {}
+    ai:
+      routes:
+        /v1/messages: Messages
+        /v1/messages/count_tokens: AnthropicTokenCount
+      # Claude Code sends Anthropic model ids; Bedrock wants inference
+      # profile ids. Aliases (not a model override) keep the small fast model
+      # Claude Code uses for background calls on its own, cheaper, id.
+      modelAliases:
+        claude-sonnet-5-5: us.anthropic.claude-sonnet-5-5
+        claude-haiku-5-5: us.anthropic.claude-haiku-5-5
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: bedrock
+  namespace: patchy-gateway
+spec:
+  parentRefs:
+    - name: patchy-llm
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /bedrock/
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: bedrock

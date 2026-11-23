@@ -1,0 +1,56 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# Cost catalog for the PoC models, in USD per million tokens. The rates are
+# copied from agentgateway v1.7.0's generated catalog (catalog/model-catalog.json,
+# generatedAt 2026-10-27) so the numbers criterion 5 relies on are reviewable
+# here. Check each against the provider's price page before running criterion 5:
+#   - azure claude-sonnet-5-5 cacheRead is 0.2 upstream, but 0.1 for anthropic,
+#     vertex and bedrock. One of them is probably wrong.
+#   - us.anthropic.* (Bedrock cross-region "us" profile) carries the 10%
+#     regional premium; global.anthropic.* does not.
+# The bedrock entries also add the anthropic_messages and runtime tags, which
+# the upstream catalog omits for 5.5. The Bedrock backend pins RuntimeOnly, so
+# the tags are belt and braces.
+# Haiku is listed because Claude Code sends its background calls (titles,
+# summaries) to its small fast model; they belong to the session's cost too.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: patchy-model-catalog
+  namespace: patchy-gateway
+data:
+  catalog.json: |
+    {
+      "providers": {
+        "anthropic": {"models": {
+          "claude-sonnet-5-5": {"rates": {"input": "2", "output": "10", "cacheRead": "0.1", "cacheWrite": "2.5", "cacheWriteDetails": {"1h": "4"}}},
+          "claude-haiku-5-5": {"rates": {"input": "0.1", "output": "0.5", "cacheRead": "0.01", "cacheWrite": "0.125", "cacheWriteDetails": {"1h": "0.2"}}}
+        }},
+        "aws.bedrock": {"models": {
+          "us.anthropic.claude-sonnet-5-5": {
+            "rates": {"input": "2.2", "output": "11", "cacheRead": "0.11", "cacheWrite": "2.75", "cacheWriteDetails": {"1h": "4.4"}},
+            "tags": ["adaptive_thinking", "anthropic_messages", "runtime"]
+          },
+          "us.anthropic.claude-haiku-5-5": {
+            "rates": {"input": "0.11", "output": "0.55", "cacheRead": "0.011", "cacheWrite": "0.1375", "cacheWriteDetails": {"1h": "0.22"}},
+            "tags": ["adaptive_thinking", "anthropic_messages", "runtime"]
+          }
+        }},
+        "gcp.vertex_ai": {"models": {
+          "claude-sonnet-5-5@default": {"rates": {"input": "2", "output": "10", "cacheRead": "0.1", "cacheWrite": "2.5", "cacheWriteDetails": {"1h": "4"}}},
+          "claude-haiku-5-5@default": {"rates": {"input": "0.1", "output": "0.5", "cacheRead": "0.01", "cacheWrite": "0.125", "cacheWriteDetails": {"1h": "0.2"}}}
+        }},
+        "azure": {"models": {
+          "claude-sonnet-5-5": {"rates": {"input": "2", "output": "10", "cacheRead": "0.2", "cacheWrite": "2.5", "cacheWriteDetails": {"1h": "4"}}},
+          "claude-haiku-5-5": {"rates": {"input": "0.1", "output": "0.5", "cacheRead": "0.01", "cacheWrite": "0.125", "cacheWriteDetails": {"1h": "0.2"}}},
+          "gpt-5.3-codex": {"rates": {"input": "1.75", "output": "14", "cacheRead": "0.175"}}
+        }},
+        "openai": {"models": {
+          "gpt-5.3-codex": {
+            "rates": {"input": "1.75", "output": "14", "cacheRead": "0.175"},
+            "tiers": [{"serviceTier": "priority", "rates": {"input": "3.5", "output": "28", "cacheRead": "0.35"}}]
+          }
+        }}
+      }
+    }

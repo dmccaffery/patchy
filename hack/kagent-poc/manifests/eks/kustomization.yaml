@@ -1,0 +1,62 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# EKS 1.37: Claude on Bedrock via the model gateway's IRSA role, Substrate
+# snapshots on S3. Replace the REPLACE-* values (README.md, "EKS").
+#
+# EKS Pod Identity instead of IRSA: drop the role-arn annotation patch and
+# create a pod identity association for ServiceAccount patchy-gateway/patchy-llm
+# (the agentgateway controller names the proxy ServiceAccount after the
+# Gateway; confirm with `kubectl -n patchy-gateway get sa`). auth.aws {} works
+# with either.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+  - bedrock.yaml
+patches:
+  - target:
+      group: agentgateway.dev
+      kind: AgentgatewayParameters
+      name: patchy-llm
+    patch: |
+      - op: add
+        path: /spec/serviceAccount
+        value:
+          metadata:
+            annotations:
+              eks.amazonaws.com/role-arn: arn:aws:iam::REPLACE-account-id:role/patchy-llm-bedrock
+  - target:
+      group: agentgateway.dev
+      kind: AgentgatewayPolicy
+      name: actor-jwt-x-api-key
+    patch: |
+      - op: add
+        path: /spec/targetRefs/-
+        value: {group: gateway.networking.k8s.io, kind: HTTPRoute, name: bedrock}
+  - target:
+      group: agentgateway.dev
+      kind: AgentgatewayPolicy
+      name: no-server-tools
+    patch: |
+      - op: add
+        path: /spec/targetRefs/-
+        value: {group: agentgateway.dev, kind: AgentgatewayBackend, name: bedrock}
+  # Bedrock is the EKS default provider (criterion 2).
+  - target:
+      group: api.kagent.dev
+      kind: ModelConfig
+      name: patchy-claude
+    patch: |
+      - op: replace
+        path: /spec/anthropic/baseUrl
+        value: http://patchy-llm.patchy-gateway.svc.cluster.local/bedrock
+  # Criterion 10: snapshots on S3 with IRSA (Substrate's own ServiceAccount
+  # carries the role; see README.md).
+  - target:
+      group: api.kagent.dev
+      kind: Harness
+    patch: |
+      - op: replace
+        path: /spec/substrate/snapshotPolicy/location
+        value: s3://REPLACE-snapshot-bucket/kagent/

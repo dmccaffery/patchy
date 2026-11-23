@@ -1,0 +1,71 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# Harnesses and ModelConfigs for the "security-remediation" agent, in the
+# kagent release namespace so they can use its default WorkerPool
+# (kagent-default, gVisor). Phase 2 moves them to a patchy-owned namespace
+# with its own WorkerPool.
+#
+# Neither ModelConfig carries a credential. actorJwt makes kagent's egress
+# gateway mint a per-session token for audience patchy-llm and inject it
+# (x-api-key for Anthropic, Authorization: Bearer for OpenAI). The baseUrl is
+# the patchy-owned agentgateway; scripts/switch-provider.sh changes the path
+# prefix to move between providers (criteria 2 and 3).
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: patchy-claude
+  namespace: kagent
+spec:
+  claude: {}
+  substrate:
+    workerPoolRef:
+      name: kagent-default
+    snapshotPolicy:
+      # Substrate's bundled RustFS. The eks overlay points this at S3 (criterion 10).
+      location: s3://ate-snapshots/kagent/
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: patchy-codex
+  namespace: kagent
+spec:
+  codex: {}
+  substrate:
+    workerPoolRef:
+      name: kagent-default
+    snapshotPolicy:
+      location: s3://ate-snapshots/kagent/
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: patchy-claude
+  namespace: kagent
+spec:
+  provider: Anthropic
+  model: claude-sonnet-5-5
+  anthropic:
+    # Claude Code appends /v1/messages. The service name is the Gateway's
+    # name; confirm with `kubectl -n patchy-gateway get svc` after install.
+    baseUrl: http://patchy-llm.patchy-gateway.svc.cluster.local/anthropic
+  actorJwt:
+    audiences: [patchy-llm]
+    expirationSeconds: 300
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: patchy-codex
+  namespace: kagent
+spec:
+  provider: OpenAI
+  model: gpt-5.3-codex
+  openAI:
+    baseUrl: http://patchy-llm.patchy-gateway.svc.cluster.local/openai/v1
+    apiFormat: responses
+  actorJwt:
+    audiences: [patchy-llm]
+    expirationSeconds: 300

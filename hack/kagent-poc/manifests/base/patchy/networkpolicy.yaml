@@ -1,0 +1,47 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# Additive ingress for source-controller (NetworkPolicies union, so this only
+# opens, never closes, what deploy/kustomize/base/networkpolicy.yaml allows):
+#
+#   9790  artifact fetches, which now come from kagent's egress gateway rather
+#         than patchy-agents pods. Substrate runs in ate-system; kagent's worker
+#         pods run in the kagent namespace. Which of the two originates the
+#         connection is one of the PoC's observations (criterion 7): tighten
+#         this to the one that does, and record it.
+#   9791  changeset uploads, only from the patchy-intake gateway's proxy pods.
+#
+# The source-controller --artifact-internal-addr=:9791 listener must be on
+# (it is off unless the evaluation controller is enabled), with
+# --internal-upload-token-file set. See README.md, "Install patchy".
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: patchy-kagent-poc-source-controller
+  namespace: patchy
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: source-controller
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ate-system
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kagent
+      ports:
+        - protocol: TCP
+          port: 9790
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: patchy-gateway
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: patchy-intake
+      ports:
+        - protocol: TCP
+          port: 9791

@@ -1,0 +1,96 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# The standalone agentgateway that replaces patchy's egress broker. It is the
+# ONLY holder of provider credentials. kagent's own egress gateway (inside
+# Substrate) forwards actor traffic here with a per-session actorJwt attached;
+# this gateway verifies that token and adds or signs the provider credential.
+#
+# Plain HTTP on purpose: kagent's claude/codex compilers reject ModelConfig
+# TLS settings, so a private-CA upstream is not reachable from the actor side.
+# kagent's egress gateway re-originates the connection in-cluster.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: patchy-gateway
+  labels:
+    app.kubernetes.io/part-of: patchy
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayParameters
+metadata:
+  name: patchy-llm
+  namespace: patchy-gateway
+spec:
+  logging:
+    level: info
+  env:
+    # agentgateway v1.7.0 sends Anthropic Messages to Bedrock Runtime's native
+    # /anthropic/v1/messages only when this is "false" (Converse is the
+    # default until #4300 ships). Converse drops PDFs and caps output.
+    - name: AGENTGATEWAY_BEDROCK_RUNTIME_CONVERSE
+      value: "false"
+  # Explicit prices for the models the PoC uses, merged by agentgateway as a
+  # catalog source. Criterion 5 compares llm.cost against the provider bill,
+  # so the rates in use must be visible in the repo, not only in the binary.
+  modelCatalog:
+    sources:
+      - configMap:
+          name: patchy-model-catalog
+          key: catalog.json
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: patchy-llm
+  namespace: patchy-gateway
+spec:
+  gatewayClassName: agentgateway
+  infrastructure:
+    parametersRef:
+      group: agentgateway.dev
+      kind: AgentgatewayParameters
+      name: patchy-llm
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+# Changeset intake runs on its own Gateway (its own proxy Deployment and
+# Service). Two reasons: kagent's EgressPolicy needs an origin distinct from
+# the inferred model endpoint to attach a different actorJwt audience, and the
+# intake proxy should not run with the cloud identity the model gateway holds
+# for Bedrock or Vertex.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayParameters
+metadata:
+  name: patchy-intake
+  namespace: patchy-gateway
+spec:
+  logging:
+    level: info
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: patchy-intake
+  namespace: patchy-gateway
+spec:
+  gatewayClassName: agentgateway
+  infrastructure:
+    parametersRef:
+      group: agentgateway.dev
+      kind: AgentgatewayParameters
+      name: patchy-intake
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same

@@ -1,0 +1,112 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# Criterion 4 probe. TEST ONLY: never leave this applied.
+#
+# kagent injects actorJwt at its egress gateway, so the actor never holds a
+# token and a test cannot simply "send an expired one". Instead this grants
+# the claude Agent one extra destination, a header-echo service, with an
+# actorJwt for audience patchy-llm. The echo logs the token kagent minted;
+# scripts/check-identity.sh replays it at agentgateway:
+#   - at once            -> accepted (the capture is a genuine session token)
+#   - with aud rewritten -> refused (signature breaks; see the script)
+#   - after it expires   -> refused (exp; lifetime 300 s, the minimum)
+# A second destination mints audience patchy-echo, a validly signed token
+# for the wrong audience, which must be refused.
+#
+# It also records a finding either way: a token that leaks is a bearer
+# credential at agentgateway until it expires, so expirationSeconds should
+# stay at the 300 s minimum.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: patchy-probe
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: token-echo
+  namespace: patchy-probe
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: token-echo
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: token-echo
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: echo
+          image: mendhak/http-https-echo:43@sha256:c4a81744e620ad3cfbffa97374c9c0e545bb3d132b07ebc7745cce6ddee745a1
+          env:
+            - name: HTTP_PORT
+              value: "8080"
+            - name: HTTPS_PORT
+              value: "8443"
+            - name: LOG_IGNORE_PATH
+              value: /healthz
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: token-echo-llm
+  namespace: patchy-probe
+spec:
+  selector:
+    app.kubernetes.io/name: token-echo
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+# A second name for the same pods, so each destination is its own origin.
+apiVersion: v1
+kind: Service
+metadata:
+  name: token-echo-wrong-aud
+  namespace: patchy-probe
+spec:
+  selector:
+    app.kubernetes.io/name: token-echo
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: patchy-identity-probe
+  namespace: kagent
+spec:
+  destinations:
+    - origin: http://token-echo-llm.patchy-probe.svc.cluster.local
+      authentication:
+        header: X-Captured-Token
+        actorJwt:
+          audiences: [patchy-llm]
+          expirationSeconds: 300
+    - origin: http://token-echo-wrong-aud.patchy-probe.svc.cluster.local
+      authentication:
+        header: X-Captured-Token
+        actorJwt:
+          audiences: [patchy-echo]
+          expirationSeconds: 300

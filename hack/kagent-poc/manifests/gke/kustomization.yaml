@@ -1,0 +1,48 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# GKE 1.37: Claude on Vertex via the model gateway's Workload Identity.
+# Replace the REPLACE-* values (README.md, "GKE"). The Bedrock criterion (2)
+# runs only on EKS; on GKE criterion 2 is "Vertex completes the same 10+ minute
+# streaming, tool-using turn".
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+  - vertex.yaml
+patches:
+  - target:
+      group: agentgateway.dev
+      kind: AgentgatewayParameters
+      name: patchy-llm
+    patch: |
+      - op: add
+        path: /spec/serviceAccount
+        value:
+          metadata:
+            annotations:
+              iam.gke.io/gcp-service-account: patchy-llm@REPLACE-gcp-project.iam.gserviceaccount.com
+  - target:
+      group: agentgateway.dev
+      kind: AgentgatewayPolicy
+      name: actor-jwt-x-api-key
+    patch: |
+      - op: add
+        path: /spec/targetRefs/-
+        value: {group: gateway.networking.k8s.io, kind: HTTPRoute, name: vertex}
+  - target:
+      group: agentgateway.dev
+      kind: AgentgatewayPolicy
+      name: no-server-tools
+    patch: |
+      - op: add
+        path: /spec/targetRefs/-
+        value: {group: agentgateway.dev, kind: AgentgatewayBackend, name: vertex}
+  - target:
+      group: api.kagent.dev
+      kind: ModelConfig
+      name: patchy-claude
+    patch: |
+      - op: replace
+        path: /spec/anthropic/baseUrl
+        value: http://patchy-llm.patchy-gateway.svc.cluster.local/vertex

@@ -1,0 +1,46 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# Claude on Vertex AI, authenticated by agentgateway with the model gateway's
+# own Workload Identity (auth.gcp {} uses ambient credentials). No Google key
+# exists anywhere.
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: vertex
+  namespace: patchy-gateway
+spec:
+  ai:
+    provider:
+      vertexai:
+        projectId: REPLACE-gcp-project
+        region: global
+  policies:
+    auth:
+      gcp: {}
+    ai:
+      routes:
+        /v1/messages: Messages
+        /v1/messages/count_tokens: AnthropicTokenCount
+      modelAliases:
+        claude-sonnet-5-5: claude-sonnet-5-5@default
+        claude-haiku-5-5: claude-haiku-5-5@default
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: vertex
+  namespace: patchy-gateway
+spec:
+  parentRefs:
+    - name: patchy-llm
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /vertex/
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: vertex

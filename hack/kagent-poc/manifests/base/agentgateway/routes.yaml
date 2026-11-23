@@ -1,0 +1,150 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# One path prefix per provider, so a single ModelConfig can be pointed at any
+# provider by changing its baseUrl (scripts/switch-provider.sh). The AI
+# backends match the format by path suffix, so no rewrite is needed:
+#   /anthropic/v1/messages  -> Anthropic
+#   /azure-claude/v1/messages -> Foundry
+#   /openai/v1/responses    -> OpenAI
+#   /azure-openai/v1/responses -> Azure OpenAI
+# Cloud overlays add /bedrock (EKS) and /vertex (GKE).
+#
+# /intake is not model traffic: it is the changeset upload, served by the
+# separate patchy-intake Gateway (gateway.yaml) and forwarded to
+# source-controller's blob endpoint (internal/artifact/blob.go InternalHandler).
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: anthropic
+  namespace: patchy-gateway
+spec:
+  parentRefs:
+    - name: patchy-llm
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /anthropic/
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: anthropic
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: azure-claude
+  namespace: patchy-gateway
+spec:
+  parentRefs:
+    - name: patchy-llm
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /azure-claude/
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: azure-claude
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: openai
+  namespace: patchy-gateway
+spec:
+  parentRefs:
+    - name: patchy-llm
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /openai/
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: openai
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: azure-openai
+  namespace: patchy-gateway
+spec:
+  parentRefs:
+    - name: patchy-llm
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /azure-openai/
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: azure-openai
+---
+# PUT /intake/<sha256> -> PUT /internal/blobs/<sha256> on source-controller.
+# HEAD is allowed so the skill can skip a re-upload. Nothing else is routed:
+# GET would turn the gateway into a read path for other sessions' blobs.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: intake
+  namespace: patchy-gateway
+spec:
+  parentRefs:
+    - name: patchy-intake
+  # One rule per method: Gateway API allows replacePrefixMatch only on a rule
+  # with exactly one PathPrefix match.
+  rules:
+    - matches:
+        - method: PUT
+          path:
+            type: PathPrefix
+            value: /intake/
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /internal/blobs/
+      backendRefs:
+        - kind: Service
+          name: patchy-source-controller
+          namespace: patchy
+          port: 9791
+    - matches:
+        - method: HEAD
+          path:
+            type: PathPrefix
+            value: /intake/
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /internal/blobs/
+      backendRefs:
+        - kind: Service
+          name: patchy-source-controller
+          namespace: patchy
+          port: 9791
+---
+# Lets the intake route reference source-controller across namespaces.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: patchy-gateway-intake
+  namespace: patchy
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: patchy-gateway
+  to:
+    - group: ""
+      kind: Service
+      name: patchy-source-controller

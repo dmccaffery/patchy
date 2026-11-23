@@ -1,0 +1,242 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# Who may call the gateway, and what is recorded about each call.
+#
+# Every request must carry a Substrate actorJwt: ES256, issued by
+# https://idp.ate-system.svc, with claims
+#   sub            actor/<atespace>/<actorName>   (actor/kagent/session-... for a Session)
+#   aud            patchy-llm | patchy-intake     (set by ModelConfig / EgressPolicy)
+#   actor.ate.dev  {atespace, actorName, actorUID}
+# kagent's egress gateway mints and injects it; the actor never sees it.
+#
+# The two audiences are deliberately distinct: a model-traffic token cannot
+# upload a changeset, and an intake token cannot buy tokens.
+#
+# Where the token arrives differs by provider format (kagent translator
+# credentials.go modelCredentialTarget): Anthropic sends it raw in x-api-key,
+# OpenAI as "Authorization: Bearer". The EgressPolicy for /intake chooses
+# Authorization + "Bearer ". Hence one policy per header shape.
+---
+# Model traffic, Anthropic Messages shape (claude harness).
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: actor-jwt-x-api-key
+  namespace: patchy-gateway
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: anthropic
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: azure-claude
+    # The eks and gke overlays append bedrock and vertex here.
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      location:
+        header:
+          name: x-api-key
+      providers:
+        - issuer: https://idp.ate-system.svc
+          audiences: [patchy-llm]
+          jwks:
+            remote:
+              backendRef:
+                group: ""
+                kind: Service
+                name: idp
+                namespace: ate-system
+                port: 443
+              jwksPath: openid/v1/jwks
+          validation:
+            requiredClaims: [exp, aud, sub]
+    authorization:
+      # Only kagent Session actors. Sandboxes and other atespaces carry other
+      # sub prefixes and are refused even with a valid signature.
+      action: Require
+      policy:
+        matchExpressions:
+          - 'jwt.sub.startsWith("actor/kagent/")'
+---
+# Model traffic, OpenAI Responses shape (codex harness).
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: actor-jwt-bearer
+  namespace: patchy-gateway
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: openai
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: azure-openai
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      # Omitted location = "Authorization: Bearer <token>".
+      providers:
+        - issuer: https://idp.ate-system.svc
+          audiences: [patchy-llm]
+          jwks:
+            remote:
+              backendRef:
+                group: ""
+                kind: Service
+                name: idp
+                namespace: ate-system
+                port: 443
+              jwksPath: openid/v1/jwks
+          validation:
+            requiredClaims: [exp, aud, sub]
+    authorization:
+      action: Require
+      policy:
+        matchExpressions:
+          - 'jwt.sub.startsWith("actor/kagent/")'
+---
+# Changeset upload. Verifies the actor, then swaps the actor's token for
+# source-controller's internal upload token and stamps the actor identity.
+# The x-patchy-actor-* headers are SET, never appended, so an actor cannot
+# forge them. source-controller does not read them yet (Phase 2 binds the
+# digest to the actor UID); in the PoC the binding evidence is the access
+# log line, which records actorUID next to the uploaded path.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: intake
+  namespace: patchy-gateway
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: intake
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      providers:
+        - issuer: https://idp.ate-system.svc
+          audiences: [patchy-intake]
+          jwks:
+            remote:
+              backendRef:
+                group: ""
+                kind: Service
+                name: idp
+                namespace: ate-system
+                port: 443
+              jwksPath: openid/v1/jwks
+          validation:
+            requiredClaims: [exp, aud, sub]
+    authorization:
+      action: Require
+      policy:
+        matchExpressions:
+          - 'jwt.sub.startsWith("actor/kagent/")'
+          # Only a 64-hex sha256 may follow /intake/.
+          - 'request.path.matches("^/intake/[0-9a-f]{64}$")'
+    transformation:
+      request:
+        set:
+          - name: x-patchy-actor-uid
+            value: 'jwt["actor.ate.dev"].actorUID'
+          - name: x-patchy-actor-name
+            value: 'jwt["actor.ate.dev"].actorName'
+  backend:
+    auth:
+      # A copy of source-controller's --internal-upload-token-file content
+      # (README.md, "Secrets"). Sent as "Authorization: Bearer <token>".
+      secretRef:
+        name: patchy-intake-upload-token
+        key: token
+      location:
+        header:
+          name: Authorization
+          prefix: "Bearer "
+---
+# Refuse Anthropic server-side tools (criterion 9). web_search, web_fetch and
+# code_execution run on the provider's side, outside the egress boundary, so
+# the gateway must keep them out of the request. llmRequest is the parsed
+# request body during LLM policies; Require fails closed if it is missing.
+# The type names are dated (web_search_20250305, web_fetch_20250910, ...),
+# hence the prefix match.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: no-server-tools
+  namespace: patchy-gateway
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: anthropic
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: azure-claude
+    # The eks and gke overlays append bedrock and vertex here.
+  backend:
+    authorization:
+      action: Require
+      policy:
+        matchExpressions:
+          - >-
+            !default(llmRequest.tools, []).exists(t,
+              default(t.type, "").startsWith("web_search") ||
+              default(t.type, "").startsWith("web_fetch") ||
+              default(t.type, "").startsWith("code_execution"))
+---
+# Access log: one OTLP record per request, keyed by the verified actor. This
+# is the usage source of record (criterion 5, and Phase 2's usagesink).
+# Attributes that fail to evaluate are dropped, so a field missing from a
+# record is a finding to chase, not a crash.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: access-log
+  namespace: patchy-gateway
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: patchy-llm
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: patchy-intake
+  frontend:
+    accessLog:
+      attributes:
+        add:
+          - name: patchy.actor.uid
+            expression: 'jwt["actor.ate.dev"].actorUID'
+          - name: patchy.actor.name
+            expression: 'jwt["actor.ate.dev"].actorName'
+          - name: patchy.actor.sub
+            expression: jwt.sub
+          - name: patchy.agent.session
+            expression: request.agent.session
+          - name: gen_ai.provider
+            expression: llm.provider
+          - name: gen_ai.request.model
+            expression: llm.requestModel
+          - name: gen_ai.response.model
+            expression: llm.responseModel
+          - name: gen_ai.usage.input_tokens
+            expression: llm.inputTokens
+          - name: gen_ai.usage.output_tokens
+            expression: llm.outputTokens
+          - name: gen_ai.usage.cache_read_tokens
+            expression: llm.cachedInputTokens
+          - name: gen_ai.usage.cache_creation_tokens
+            expression: llm.cacheCreationInputTokens
+          - name: patchy.cost.usd
+            expression: llm.cost.total
+      otlp:
+        backendRef:
+          kind: Service
+          name: usage-collector
+          port: 4317
+        protocol: GRPC

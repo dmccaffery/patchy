@@ -1,0 +1,92 @@
+# Copyright 2026 Bitwise Media Group Ltd.
+# SPDX-License-Identifier: MIT
+#
+# Provider backends available on both clouds. Bedrock (EKS) and Vertex (GKE)
+# live in the cloud overlays because they authenticate with the node's
+# workload identity, not a key.
+#
+# Every key Secret lives in patchy-gateway, which runs nothing but this
+# gateway. Create them out of band (README.md, "Secrets"); none are committed.
+# No agent pod or actor can read this namespace.
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: anthropic
+  namespace: patchy-gateway
+spec:
+  ai:
+    provider:
+      # No model override: the actor's ModelConfig model is sent as-is.
+      anthropic: {}
+  policies:
+    auth:
+      secretRef:
+        name: patchy-anthropic
+        key: api-key
+    ai:
+      routes:
+        /v1/messages: Messages
+        /v1/messages/count_tokens: AnthropicTokenCount
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: openai
+  namespace: patchy-gateway
+spec:
+  ai:
+    provider:
+      openai: {}
+  policies:
+    auth:
+      secretRef:
+        name: patchy-openai
+        key: api-key
+    ai:
+      routes:
+        /v1/responses: Responses
+        /v1/models: Models
+---
+# Claude on Microsoft Foundry, Anthropic Messages format.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: azure-claude
+  namespace: patchy-gateway
+spec:
+  ai:
+    provider:
+      azure:
+        resourceName: REPLACE-foundry-resource
+        resourceType: Foundry
+        projectName: REPLACE-foundry-project
+  policies:
+    auth:
+      secretRef:
+        name: patchy-azure
+        key: api-key
+    ai:
+      routes:
+        /v1/messages: Messages
+---
+# Codex on Azure OpenAI, Responses format.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: azure-openai
+  namespace: patchy-gateway
+spec:
+  ai:
+    provider:
+      azure:
+        resourceName: REPLACE-openai-resource
+        resourceType: OpenAI
+  policies:
+    auth:
+      secretRef:
+        name: patchy-azure
+        key: api-key
+    ai:
+      routes:
+        /v1/responses: Responses
