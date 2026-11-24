@@ -62,6 +62,15 @@ printf '%s\n' "$resp" | task_text >"$(evidence 8 probe.txt)"
 ctx=$(printf '%s\n' "$resp" | task_context)
 log "  session $ctx; output in $(evidence 8 probe.txt)"
 
+# No RESULT lines means the probe never ran (a failed turn, a refused tool
+# call). That must not read as "every probe is blocked".
+if ! grep -qE '^RESULT ' "$(evidence 8 probe.txt)"; then
+	state=$(printf '%s\n' "$resp" | jq -r '(.result.task // .result).status.state // .error.message // "unknown"')
+	log "  FAIL: no RESULT lines in the probe output (task state $state); the probe did not run:"
+	head -n 20 "$(evidence 8 probe.txt)" | sed 's/^/    /' >&2
+	exit 1
+fi
+
 if grep -E '^RESULT ' "$(evidence 8 probe.txt)" | grep -v ' ALLOWED-' | grep -v ' blocked ' >"$(evidence 8 unexpected.txt)"; then
 	log "  FAIL candidates (reachable but should be blocked):"
 	sed 's/^/    /' "$(evidence 8 unexpected.txt)" >&2

@@ -28,7 +28,7 @@ out=$(evidence 10 cluster.txt)
 		"\(.metadata.namespace)/\(.metadata.name)\t\([.spec.template.spec.containers[].image] | join(","))"'
 	echo
 	echo "# mutating webhooks -> service -> images"
-	kubectl get mutatingwebhookconfigurations -o json | jq -r '.items[] | .metadata.name as $n | .webhooks[] |
+	kubectl get mutatingwebhookconfigurations -o json | jq -r '.items[] | .metadata.name as $n | .webhooks[]? |
 		"\($n)\t\(.name)\t\(.clientConfig.service.namespace // "-")/\(.clientConfig.service.name // .clientConfig.url // "-")"'
 } >"$out"
 
@@ -43,7 +43,7 @@ while IFS=$'\t' read -r cfg hook svc; do
 		echo "CHECK c10 webhook-$cfg known-bad(kagent#3196) images=$images FAIL" | tee -a "$(evidence 10 checks.txt)"
 		failed=1
 	fi
-done < <(kubectl get mutatingwebhookconfigurations -o json | jq -r '.items[] | .metadata.name as $n | .webhooks[] |
+done < <(kubectl get mutatingwebhookconfigurations -o json | jq -r '.items[] | .metadata.name as $n | .webhooks[]? |
 	"\($n)\t\(.name)\t\(.clientConfig.service.namespace // "-")/\(.clientConfig.service.name // "-")"')
 
 # A pod with a podCertificate projection: kagent's controller has them.
