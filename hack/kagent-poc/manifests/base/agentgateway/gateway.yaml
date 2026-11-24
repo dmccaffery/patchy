@@ -24,6 +24,20 @@ metadata:
   name: patchy-llm
   namespace: patchy-gateway
 spec:
+  # In-cluster only. agentgateway's default Service is a LoadBalancer, which on
+  # GKE and EKS puts the gateway on a public IP.
+  service:
+    spec:
+      type: ClusterIP
+  # patchy-gateway enforces PodSecurity "restricted"; agentgateway's default
+  # proxy pod sets no seccomp profile, so without this no pod is admitted.
+  deployment:
+    spec:
+      template:
+        spec:
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
   logging:
     level: info
   env:
@@ -72,6 +86,20 @@ metadata:
   name: patchy-intake
   namespace: patchy-gateway
 spec:
+  # In-cluster only. agentgateway's default Service is a LoadBalancer, which on
+  # GKE and EKS puts the gateway on a public IP.
+  service:
+    spec:
+      type: ClusterIP
+  # patchy-gateway enforces PodSecurity "restricted"; agentgateway's default
+  # proxy pod sets no seccomp profile, so without this no pod is admitted.
+  deployment:
+    spec:
+      template:
+        spec:
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
   logging:
     level: info
 ---
