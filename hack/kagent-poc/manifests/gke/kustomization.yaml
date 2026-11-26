@@ -21,7 +21,7 @@ patches:
         value:
           metadata:
             annotations:
-              iam.gke.io/gcp-service-account: patchy-llm@REPLACE-gcp-project.iam.gserviceaccount.com
+              iam.gke.io/gcp-service-account: patchy-llm@x-patchy-app-v0r1.iam.gserviceaccount.com
   - target:
       group: agentgateway.dev
       kind: AgentgatewayPolicy

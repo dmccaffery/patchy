@@ -1,0 +1,1 @@
+CHECK c10 podCertificate-projection-survives pods-with-projection=3 PASS

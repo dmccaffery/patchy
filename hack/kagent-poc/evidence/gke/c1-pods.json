@@ -1,0 +1,2184 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "checksum/configmap": "86272c0dacce2d8e538d88733393f8c5935b4483f3b8bdf3f1898215e9732562"
+                },
+                "creationTimestamp": "2026-11-24T05:11:25Z",
+                "generateName": "kagent-controller-66978c4fd8-",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/component": "controller",
+                    "app.kubernetes.io/instance": "kagent",
+                    "app.kubernetes.io/name": "kagent",
+                    "pod-template-hash": "66978c4fd8",
+                    "topology.kubernetes.io/region": "us-central1",
+                    "topology.kubernetes.io/zone": "us-central1-a"
+                },
+                "name": "kagent-controller-66978c4fd8-4b92b",
+                "namespace": "kagent",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "kagent-controller-66978c4fd8",
+                        "uid": "ef933da0-da3e-44bc-a720-1577a6b92b0a"
+                    }
+                ],
+                "resourceVersion": "1795497117366767008",
+                "uid": "3b810a7e-b314-4ef2-be0b-c48cce778e23"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "args": [
+                            "--config=/etc/kagent/controller.yaml"
+                        ],
+                        "env": [
+                            {
+                                "name": "K8S_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "K8S_POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "K8S_NODE_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "spec.nodeName"
+                                    }
+                                }
+                            }
+                        ],
+                        "image": "ghcr.io/kagent-dev/kagent/controller:1.0.1",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "controller",
+                        "ports": [
+                            {
+                                "containerPort": 8083,
+                                "name": "http",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/health",
+                                "port": "http",
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 30,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "2",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true
+                        },
+                        "startupProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/health",
+                                "port": "http",
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 15,
+                            "periodSeconds": 15,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/etc/kagent",
+                                "name": "controller-config",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/etc/kagent/secrets",
+                                "name": "controller-secrets",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/run/postgres.podcert.ate.dev",
+                                "name": "postgres-client-certificate",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/run/substrate-servicedns",
+                                "name": "substrate-servicedns",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/run/substrate-podidentity",
+                                "name": "substrate-podidentity",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-vvqvt",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "gke-patchy-kagent-c2624882-5k3j",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "runAsNonRoot": true,
+                    "seccompProfile": {
+                        "type": "RuntimeDefault"
+                    }
+                },
+                "serviceAccount": "kagent-controller",
+                "serviceAccountName": "kagent-controller",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "configMap": {
+                            "defaultMode": 420,
+                            "name": "kagent-controller"
+                        },
+                        "name": "controller-config"
+                    },
+                    {
+                        "name": "controller-secrets",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "secret": {
+                                        "items": [
+                                            {
+                                                "key": "readWriteConnectionString",
+                                                "path": "database-readwrite-url"
+                                            }
+                                        ],
+                                        "name": "kagent-postgres-readwrite"
+                                    }
+                                },
+                                {
+                                    "secret": {
+                                        "items": [
+                                            {
+                                                "key": "ownerConnectionString",
+                                                "path": "database-owner-url"
+                                            }
+                                        ],
+                                        "name": "kagent-postgres-owner"
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "postgres-client-certificate",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "podCertificate": {
+                                        "credentialBundlePath": "kagent_owner_user.pem",
+                                        "keyType": "ECDSAP256",
+                                        "signerName": "postgres.podcert.ate.dev/identity",
+                                        "userAnnotations": {
+                                            "postgres.podcert.ate.dev/username": "kagent_owner_user"
+                                        }
+                                    }
+                                },
+                                {
+                                    "podCertificate": {
+                                        "credentialBundlePath": "kagent_readwrite_user.pem",
+                                        "keyType": "ECDSAP256",
+                                        "signerName": "postgres.podcert.ate.dev/identity",
+                                        "userAnnotations": {
+                                            "postgres.podcert.ate.dev/username": "kagent_readwrite_user"
+                                        }
+                                    }
+                                },
+                                {
+                                    "clusterTrustBundle": {
+                                        "labelSelector": {
+                                            "matchLabels": {
+                                                "podcert.ate.dev/canarying": "live"
+                                            }
+                                        },
+                                        "path": "trust-bundle.pem",
+                                        "signerName": "servicedns.podcert.ate.dev/identity"
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "substrate-servicedns",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "clusterTrustBundle": {
+                                        "labelSelector": {
+                                            "matchLabels": {
+                                                "podcert.ate.dev/canarying": "live"
+                                            }
+                                        },
+                                        "path": "trust-bundle.pem",
+                                        "signerName": "servicedns.podcert.ate.dev/identity"
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "substrate-podidentity",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "podCertificate": {
+                                        "credentialBundlePath": "credential-bundle.pem",
+                                        "keyType": "ECDSAP256",
+                                        "signerName": "podidentity.podcert.ate.dev/identity"
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "kube-api-access-vvqvt",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:27Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:26Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:57Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:57Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:26Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "100m",
+                            "memory": "128Mi"
+                        },
+                        "containerID": "containerd://f2062d489ac772c10d0bcdc705f4a1c9f6719a052caf81ae36d7e8d2e3194bc9",
+                        "image": "ghcr.io/kagent-dev/kagent/controller:1.0.1",
+                        "imageID": "ghcr.io/kagent-dev/kagent/controller@sha256:5d1c898971de419384144894c5406faaf88bcb34fdfd7698d071e9a757136318",
+                        "lastState": {},
+                        "name": "controller",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "2",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-11-24T05:11:36Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/etc/kagent",
+                                "name": "controller-config",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/etc/kagent/secrets",
+                                "name": "controller-secrets",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/run/postgres.podcert.ate.dev",
+                                "name": "postgres-client-certificate",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/run/substrate-servicedns",
+                                "name": "substrate-servicedns",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/run/substrate-podidentity",
+                                "name": "substrate-podidentity",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-vvqvt",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "10.100.0.43",
+                "hostIPs": [
+                    {
+                        "ip": "10.100.0.43"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "172.16.0.21",
+                "podIPs": [
+                    {
+                        "ip": "172.16.0.21"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "cpu": "2",
+                        "memory": "512Mi"
+                    },
+                    "requests": {
+                        "cpu": "79m",
+                        "memory": "128Mi"
+                    }
+                },
+                "startTime": "2026-11-24T05:11:26Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2026-11-24T05:11:27Z",
+                "generateName": "kagent-default-7965d96fb5-",
+                "generation": 1,
+                "labels": {
+                    "ate.dev/worker-pool": "kagent-default",
+                    "pod-template-hash": "7965d96fb5",
+                    "topology.kubernetes.io/region": "us-central1",
+                    "topology.kubernetes.io/zone": "us-central1-a"
+                },
+                "name": "kagent-default-7965d96fb5-wgtzp",
+                "namespace": "kagent",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "kagent-default-7965d96fb5",
+                        "uid": "adb60659-700f-4a46-a623-c1d53b2cfb16"
+                    }
+                ],
+                "resourceVersion": "1795497098327311019",
+                "uid": "8c6048eb-dbea-4926-823d-54d2007eb4fe"
+            },
+            "spec": {
+                "affinity": {},
+                "containers": [
+                    {
+                        "args": [
+                            "--pod-uid=$(POD_UID)",
+                            "--pod-ips=$(POD_IPS)",
+                            "--atunnel-listen-address=:443",
+                            "--atunnel-connect-listen-address=:8443",
+                            "--atunnel-credential-bundle=/run/podidentity.podcert.ate.dev/credential-bundle.pem",
+                            "--atunnel-trust-bundle=/run/podidentity.podcert.ate.dev/trust-bundle.pem",
+                            "--atunnel-client-identity=spiffe://cluster.local/ns/ate-system/sa/atenet-router",
+                            "--atunnel-egress-listen-address=0.0.0.0:15001",
+                            "--atunnel-egress-trust-bundle=/run/servicedns.podcert.ate.dev/trust-bundle.pem",
+                            "--dns-egress-policy=enforce-in-atunnel",
+                            "--preview=GoldenEgressPolicy,PerTemplateSnapshotLocation"
+                        ],
+                        "env": [
+                            {
+                                "name": "POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "POD_NAMESPACE",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.namespace"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "WORKER_POOL_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.labels['ate.dev/worker-pool']"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "NODE_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "spec.nodeName"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "POD_IPS",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "status.podIPs"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "OTEL_RESOURCE_ATTRIBUTES",
+                                "value": "k8s.namespace.name=$(POD_NAMESPACE),k8s.pod.name=$(POD_NAME),k8s.pod.uid=$(POD_UID),k8s.node.name=$(NODE_NAME),service.instance.id=$(POD_UID)"
+                            },
+                            {
+                                "name": "OTEL_LOGS_EXPORTER",
+                                "value": "none"
+                            },
+                            {
+                                "name": "OTEL_TRACES_EXPORTER",
+                                "value": "none"
+                            },
+                            {
+                                "name": "OTEL_METRICS_EXPORTER",
+                                "value": "none"
+                            }
+                        ],
+                        "image": "ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.1",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "worker",
+                        "ports": [
+                            {
+                                "containerPort": 443,
+                                "name": "https",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 8443,
+                                "name": "connect",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 8080,
+                                "name": "readyz",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/readyz",
+                                "port": "readyz",
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "appArmorProfile": {
+                                "type": "Unconfined"
+                            },
+                            "capabilities": {
+                                "add": [
+                                    "NET_ADMIN",
+                                    "SYS_ADMIN",
+                                    "SETUID",
+                                    "SETGID",
+                                    "DAC_OVERRIDE",
+                                    "FOWNER",
+                                    "CHOWN",
+                                    "NET_RAW",
+                                    "SETFCAP"
+                                ],
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "privileged": false,
+                            "runAsGroup": 0,
+                            "runAsUser": 0,
+                            "seccompProfile": {
+                                "type": "Unconfined"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/run/worker-capacity",
+                                "name": "worker-capacity",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/lib/ate",
+                                "mountPropagation": "HostToContainer",
+                                "name": "ate-base"
+                            },
+                            {
+                                "mountPath": "/run/podidentity.podcert.ate.dev",
+                                "name": "atunnel-identity",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/run/servicedns.podcert.ate.dev",
+                                "name": "atunnel-egress-trust",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-nl5w8",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "gke-patchy-kagent-c2624882-5k3j",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "runAsGroup": 0,
+                    "runAsUser": 0
+                },
+                "serviceAccount": "kagent-default",
+                "serviceAccountName": "kagent-default",
+                "terminationGracePeriodSeconds": 3600,
+                "tolerations": [
+                    {
+                        "effect": "NoSchedule",
+                        "key": "ate.dev/sandboxClass",
+                        "operator": "Equal",
+                        "value": "gvisor"
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "downwardAPI": {
+                            "defaultMode": 420,
+                            "items": [
+                                {
+                                    "path": "cpu_millicores",
+                                    "resourceFieldRef": {
+                                        "containerName": "worker",
+                                        "divisor": "1m",
+                                        "resource": "limits.cpu"
+                                    }
+                                },
+                                {
+                                    "path": "memory_bytes",
+                                    "resourceFieldRef": {
+                                        "containerName": "worker",
+                                        "divisor": "1",
+                                        "resource": "limits.memory"
+                                    }
+                                }
+                            ]
+                        },
+                        "name": "worker-capacity"
+                    },
+                    {
+                        "hostPath": {
+                            "path": "/var/lib/ate",
+                            "type": "DirectoryOrCreate"
+                        },
+                        "name": "ate-base"
+                    },
+                    {
+                        "name": "atunnel-identity",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "podCertificate": {
+                                        "credentialBundlePath": "credential-bundle.pem",
+                                        "keyType": "ECDSAP256",
+                                        "signerName": "podidentity.podcert.ate.dev/identity"
+                                    }
+                                },
+                                {
+                                    "clusterTrustBundle": {
+                                        "labelSelector": {
+                                            "matchLabels": {
+                                                "podcert.ate.dev/canarying": "live"
+                                            }
+                                        },
+                                        "path": "trust-bundle.pem",
+                                        "signerName": "podidentity.podcert.ate.dev/identity"
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "atunnel-egress-trust",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "clusterTrustBundle": {
+                                        "labelSelector": {
+                                            "matchLabels": {
+                                                "podcert.ate.dev/canarying": "live"
+                                            }
+                                        },
+                                        "path": "trust-bundle.pem",
+                                        "signerName": "servicedns.podcert.ate.dev/identity"
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "kube-api-access-nl5w8",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:31Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:29Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:38Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:38Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:29Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "containerID": "containerd://b812e2492db292e1f2eb0d76f8ff98814fd357b40d41bab5d358b8ba61b205e3",
+                        "image": "ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.1",
+                        "imageID": "ghcr.io/kagent-dev/substrate/ateworker-gvisor@sha256:97ca74cd2cabc3fd28ac67790ed3b1f25b7b4247709a316ff374a428822c420e",
+                        "lastState": {},
+                        "name": "worker",
+                        "ready": true,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-11-24T05:11:37Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0
+                                ],
+                                "uid": 0
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/run/worker-capacity",
+                                "name": "worker-capacity",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/lib/ate",
+                                "name": "ate-base"
+                            },
+                            {
+                                "mountPath": "/run/podidentity.podcert.ate.dev",
+                                "name": "atunnel-identity",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/run/servicedns.podcert.ate.dev",
+                                "name": "atunnel-egress-trust",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-nl5w8",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "10.100.0.43",
+                "hostIPs": [
+                    {
+                        "ip": "10.100.0.43"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "172.16.0.24",
+                "podIPs": [
+                    {
+                        "ip": "172.16.0.24"
+                    }
+                ],
+                "qosClass": "BestEffort",
+                "resources": {},
+                "startTime": "2026-11-24T05:11:29Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2026-11-24T05:09:39Z",
+                "generateName": "kagent-postgresql-566dbb9bc5-",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/component": "database",
+                    "app.kubernetes.io/instance": "kagent",
+                    "app.kubernetes.io/managed-by": "kagent-cli",
+                    "app.kubernetes.io/name": "kagent",
+                    "pod-template-hash": "566dbb9bc5",
+                    "topology.kubernetes.io/region": "us-central1",
+                    "topology.kubernetes.io/zone": "us-central1-a"
+                },
+                "name": "kagent-postgresql-566dbb9bc5-7qj25",
+                "namespace": "kagent",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "kagent-postgresql-566dbb9bc5",
+                        "uid": "7dd70e1b-f579-4039-9538-05bdf5595cc7"
+                    }
+                ],
+                "resourceVersion": "1795497004885007008",
+                "uid": "a69f3ea3-bab6-4b87-bac0-ee3c1e285f3b"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "args": [
+                            "-c",
+                            "config_file=/etc/postgresql/postgresql.conf"
+                        ],
+                        "env": [
+                            {
+                                "name": "POSTGRES_DB",
+                                "value": "kagent"
+                            },
+                            {
+                                "name": "POSTGRES_USER",
+                                "value": "postgres"
+                            },
+                            {
+                                "name": "POSTGRES_HOST_AUTH_METHOD",
+                                "value": "trust"
+                            },
+                            {
+                                "name": "PGDATA",
+                                "value": "/var/lib/postgresql/data/pgdata"
+                            }
+                        ],
+                        "image": "postgres:18-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15",
+                        "imagePullPolicy": "IfNotPresent",
+                        "livenessProbe": {
+                            "exec": {
+                                "command": [
+                                    "sh",
+                                    "-c",
+                                    "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""
+                                ]
+                            },
+                            "failureThreshold": 3,
+                            "initialDelaySeconds": 20,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "name": "postgresql",
+                        "ports": [
+                            {
+                                "containerPort": 5432,
+                                "name": "postgresql",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "exec": {
+                                "command": [
+                                    "sh",
+                                    "-c",
+                                    "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""
+                                ]
+                            },
+                            "failureThreshold": 3,
+                            "initialDelaySeconds": 5,
+                            "periodSeconds": 5,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "250m",
+                                "memory": "256Mi"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/postgresql/data",
+                                "name": "data"
+                            },
+                            {
+                                "mountPath": "/etc/postgresql",
+                                "name": "config"
+                            },
+                            {
+                                "mountPath": "/run/servicedns.podcert.ate.dev",
+                                "name": "servicedns",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/run/postgres.podcert.ate.dev",
+                                "name": "postgres-ca",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/postgresql",
+                                "name": "socket"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-hsqqr",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "initContainers": [
+                    {
+                        "command": [
+                            "/bin/sh",
+                            "/etc/postgresql/reload-tls.sh"
+                        ],
+                        "env": [
+                            {
+                                "name": "POSTGRES_USER",
+                                "value": "postgres"
+                            }
+                        ],
+                        "image": "postgres:18-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "tls-reloader",
+                        "resources": {
+                            "requests": {
+                                "cpu": "10m",
+                                "memory": "32Mi"
+                            }
+                        },
+                        "restartPolicy": "Always",
+                        "securityContext": {
+                            "runAsUser": 70
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/etc/postgresql",
+                                "name": "config"
+                            },
+                            {
+                                "mountPath": "/run/servicedns.podcert.ate.dev",
+                                "name": "servicedns",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/run/postgres.podcert.ate.dev",
+                                "name": "postgres-ca",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/postgresql",
+                                "name": "socket"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-hsqqr",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "nodeName": "gke-patchy-kagent-c2624882-5k3j",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "fsGroup": 70,
+                    "fsGroupChangePolicy": "OnRootMismatch",
+                    "seccompProfile": {
+                        "type": "RuntimeDefault"
+                    }
+                },
+                "serviceAccount": "default",
+                "serviceAccountName": "default",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "data",
+                        "persistentVolumeClaim": {
+                            "claimName": "kagent-postgresql"
+                        }
+                    },
+                    {
+                        "configMap": {
+                            "defaultMode": 420,
+                            "name": "kagent-postgresql"
+                        },
+                        "name": "config"
+                    },
+                    {
+                        "name": "servicedns",
+                        "projected": {
+                            "defaultMode": 384,
+                            "sources": [
+                                {
+                                    "podCertificate": {
+                                        "credentialBundlePath": "credential-bundle.pem",
+                                        "keyType": "ECDSAP256",
+                                        "signerName": "servicedns.podcert.ate.dev/identity"
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "postgres-ca",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "clusterTrustBundle": {
+                                        "labelSelector": {
+                                            "matchLabels": {
+                                                "podcert.ate.dev/canarying": "live"
+                                            }
+                                        },
+                                        "path": "trust-bundle.pem",
+                                        "signerName": "postgres.podcert.ate.dev/identity"
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "socket"
+                    },
+                    {
+                        "name": "kube-api-access-hsqqr",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "cpu": "260m",
+                    "memory": "288Mi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:09:54Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:09:58Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:10:04Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:10:04Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:09:42Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "250m",
+                            "memory": "256Mi"
+                        },
+                        "containerID": "containerd://5ae28c9ca2b2c7022c6d4ccf5e3d81ce27bfef8af47c129b2c052b5d11399320",
+                        "image": "sha256:bd1890816ae0b8ad4644f05728570d4be774e1f1490d7232f5084b52ea335183",
+                        "imageID": "docker.io/library/postgres@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15",
+                        "lastState": {},
+                        "name": "postgresql",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "250m",
+                                "memory": "256Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-11-24T05:09:58Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0,
+                                    1,
+                                    2,
+                                    3,
+                                    4,
+                                    6,
+                                    10,
+                                    11,
+                                    20,
+                                    26,
+                                    27,
+                                    70
+                                ],
+                                "uid": 0
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/postgresql/data",
+                                "name": "data"
+                            },
+                            {
+                                "mountPath": "/etc/postgresql",
+                                "name": "config"
+                            },
+                            {
+                                "mountPath": "/run/servicedns.podcert.ate.dev",
+                                "name": "servicedns",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/run/postgres.podcert.ate.dev",
+                                "name": "postgres-ca",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/postgresql",
+                                "name": "socket"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-hsqqr",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "10.100.0.43",
+                "hostIPs": [
+                    {
+                        "ip": "10.100.0.43"
+                    }
+                ],
+                "initContainerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "10m",
+                            "memory": "32Mi"
+                        },
+                        "containerID": "containerd://74c5887d7dd6c86e5c454105efbdac2ff8c365793f259945545b438f0215a7a4",
+                        "image": "sha256:bd1890816ae0b8ad4644f05728570d4be774e1f1490d7232f5084b52ea335183",
+                        "imageID": "docker.io/library/postgres@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15",
+                        "lastState": {},
+                        "name": "tls-reloader",
+                        "ready": true,
+                        "resources": {
+                            "requests": {
+                                "cpu": "10m",
+                                "memory": "32Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-11-24T05:09:58Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 70,
+                                "supplementalGroups": [
+                                    70
+                                ],
+                                "uid": 70
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/etc/postgresql",
+                                "name": "config"
+                            },
+                            {
+                                "mountPath": "/run/servicedns.podcert.ate.dev",
+                                "name": "servicedns",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/run/postgres.podcert.ate.dev",
+                                "name": "postgres-ca",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/postgresql",
+                                "name": "socket"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-hsqqr",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "172.16.0.9",
+                "podIPs": [
+                    {
+                        "ip": "172.16.0.9"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "cpu": "500m",
+                        "memory": "512Mi"
+                    },
+                    "requests": {
+                        "cpu": "258m",
+                        "memory": "288Mi"
+                    }
+                },
+                "startTime": "2026-11-24T05:09:42Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2026-11-24T05:11:25Z",
+                "generateName": "kagent-tools-5b7c6fbcc5-",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/instance": "kagent",
+                    "app.kubernetes.io/name": "kagent-tools",
+                    "pod-template-hash": "5b7c6fbcc5",
+                    "topology.kubernetes.io/region": "us-central1",
+                    "topology.kubernetes.io/zone": "us-central1-a"
+                },
+                "name": "kagent-tools-5b7c6fbcc5-fvgh7",
+                "namespace": "kagent",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "kagent-tools-5b7c6fbcc5",
+                        "uid": "a815ba2d-626b-40d4-86e1-c431d48ba468"
+                    }
+                ],
+                "resourceVersion": "1795497114301999010",
+                "uid": "a4cd421d-0394-4a88-b39f-e6be67f20ba7"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "args": [
+                            "--port",
+                            "8084",
+                            "--metrics-port",
+                            "8085"
+                        ],
+                        "command": [
+                            "/tool-server"
+                        ],
+                        "env": [
+                            {
+                                "name": "KAGENT_NAMESPACE",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.namespace"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "OPENAI_API_KEY",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "OPENAI_API_KEY",
+                                        "name": "kagent-tools-openai",
+                                        "optional": true
+                                    }
+                                }
+                            },
+                            {
+                                "name": "OTEL_TRACING_ENABLED",
+                                "value": "false"
+                            },
+                            {
+                                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                                "value": "http://host.docker.internal:4317"
+                            },
+                            {
+                                "name": "OTEL_EXPORTER_OTLP_TRACES_TIMEOUT",
+                                "value": "15"
+                            },
+                            {
+                                "name": "OTEL_EXPORTER_OTLP_TRACES_INSECURE",
+                                "value": "true"
+                            },
+                            {
+                                "name": "TOKEN_PASSTHROUGH",
+                                "value": "false"
+                            },
+                            {
+                                "name": "PROMETHEUS_URL",
+                                "value": "prometheus.kagent.svc.cluster.local:9090"
+                            },
+                            {
+                                "name": "PROMETHEUS_USERNAME"
+                            },
+                            {
+                                "name": "PROMETHEUS_PASSWORD"
+                            },
+                            {
+                                "name": "GRAFANA_URL",
+                                "value": "http://grafana.kagent.svc.cluster.local:3000"
+                            },
+                            {
+                                "name": "GRAFANA_API_KEY"
+                            }
+                        ],
+                        "image": "ghcr.io/kagent-dev/kagent/tools:0.3.0",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "tools",
+                        "ports": [
+                            {
+                                "containerPort": 8084,
+                                "name": "http-tools",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 8085,
+                                "name": "http-metrics",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/health",
+                                "port": "http-tools",
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 15,
+                            "periodSeconds": 15,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-hw2mg",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "gke-patchy-kagent-c2624882-5k3j",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "runAsNonRoot": true,
+                    "seccompProfile": {
+                        "type": "RuntimeDefault"
+                    }
+                },
+                "serviceAccount": "kagent-tools",
+                "serviceAccountName": "kagent-tools",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "emptyDir": {},
+                        "name": "tmp"
+                    },
+                    {
+                        "name": "kube-api-access-hw2mg",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:27Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:26Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:54Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:54Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:26Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "100m",
+                            "memory": "128Mi"
+                        },
+                        "containerID": "containerd://35b21bea71472f083a02ecace27fe2fd73712ee02cc09f5e715818f47b4ba774",
+                        "image": "ghcr.io/kagent-dev/kagent/tools:0.3.0",
+                        "imageID": "ghcr.io/kagent-dev/kagent/tools@sha256:cb89eb76216195a90cac73846b447525b6e6e33e45154d1ded9621bf11340315",
+                        "lastState": {},
+                        "name": "tools",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "512Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "128Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-11-24T05:11:38Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-hw2mg",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "10.100.0.43",
+                "hostIPs": [
+                    {
+                        "ip": "10.100.0.43"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "172.16.0.22",
+                "podIPs": [
+                    {
+                        "ip": "172.16.0.22"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "cpu": "1",
+                        "memory": "512Mi"
+                    },
+                    "requests": {
+                        "cpu": "79m",
+                        "memory": "128Mi"
+                    }
+                },
+                "startTime": "2026-11-24T05:11:26Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "checksum/configmap": "336a358fecfad6c459eeb406c4b412d21f7c85f05eb330321412218056320d49",
+                    "checksum/ui-config": "87cdf0a164db0d8ba560c53b4b796b071233c95b927b71ef06044b0bcdf994a7"
+                },
+                "creationTimestamp": "2026-11-24T05:11:25Z",
+                "generateName": "kagent-ui-5999c9c797-",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/component": "ui",
+                    "app.kubernetes.io/instance": "kagent",
+                    "app.kubernetes.io/name": "kagent",
+                    "pod-template-hash": "5999c9c797",
+                    "topology.kubernetes.io/region": "us-central1",
+                    "topology.kubernetes.io/zone": "us-central1-a"
+                },
+                "name": "kagent-ui-5999c9c797-s2597",
+                "namespace": "kagent",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "kagent-ui-5999c9c797",
+                        "uid": "8790c865-7054-4d32-b172-121797a90243"
+                    }
+                ],
+                "resourceVersion": "1795497098290143006",
+                "uid": "465aa6ed-4325-4e45-aec3-88dd775e0cca"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "envFrom": [
+                            {
+                                "configMapRef": {
+                                    "name": "kagent-ui"
+                                }
+                            }
+                        ],
+                        "image": "ghcr.io/kagent-dev/kagent/ui:1.0.1",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "ui",
+                        "ports": [
+                            {
+                                "containerPort": 8080,
+                                "name": "http",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/health",
+                                "port": "http",
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 30,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "1Gi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "256Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true
+                        },
+                        "startupProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/health",
+                                "port": "http",
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 1,
+                            "periodSeconds": 1,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp"
+                            },
+                            {
+                                "mountPath": "/etc/nginx/nginx.conf",
+                                "name": "ui-config",
+                                "readOnly": true,
+                                "subPath": "nginx.conf"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-nvb94",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "gke-patchy-kagent-c2624882-5k3j",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "runAsNonRoot": true,
+                    "seccompProfile": {
+                        "type": "RuntimeDefault"
+                    }
+                },
+                "serviceAccount": "kagent-ui",
+                "serviceAccountName": "kagent-ui",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "emptyDir": {
+                            "sizeLimit": "50Mi"
+                        },
+                        "name": "tmp"
+                    },
+                    {
+                        "configMap": {
+                            "defaultMode": 420,
+                            "name": "kagent-ui-config"
+                        },
+                        "name": "ui-config"
+                    },
+                    {
+                        "name": "kube-api-access-nvb94",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "cpu": "100m",
+                    "memory": "256Mi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:27Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:27Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:38Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:38Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T05:11:26Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "100m",
+                            "memory": "256Mi"
+                        },
+                        "containerID": "containerd://1ab2297684dc997273fc5df0f00a72ce43e4b80f0a94bb52f9ec5143c40bcfe5",
+                        "image": "ghcr.io/kagent-dev/kagent/ui:1.0.1",
+                        "imageID": "ghcr.io/kagent-dev/kagent/ui@sha256:ce5c3a9a05d1292afa3d94c3aaf1547feac4389fe4181840acb8d54179da6128",
+                        "lastState": {},
+                        "name": "ui",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "1Gi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "256Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-11-24T05:11:36Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0
+                                ],
+                                "uid": 1001
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp"
+                            },
+                            {
+                                "mountPath": "/etc/nginx/nginx.conf",
+                                "name": "ui-config",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-nvb94",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "10.100.0.43",
+                "hostIPs": [
+                    {
+                        "ip": "10.100.0.43"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "172.16.0.23",
+                "podIPs": [
+                    {
+                        "ip": "172.16.0.23"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "cpu": "1",
+                        "memory": "1Gi"
+                    },
+                    "requests": {
+                        "cpu": "79m",
+                        "memory": "256Mi"
+                    }
+                },
+                "startTime": "2026-11-24T05:11:27Z"
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

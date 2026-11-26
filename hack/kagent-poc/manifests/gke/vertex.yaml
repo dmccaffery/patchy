@@ -14,7 +14,7 @@ spec:
   ai:
     provider:
       vertexai:
-        projectId: REPLACE-gcp-project
+        projectId: x-patchy-app-v0r1
         region: global
   policies:
     auth:

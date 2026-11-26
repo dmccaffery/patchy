@@ -1,0 +1,33 @@
+# server version
+v1.37.1-gke.2097000
+
+# installed releases (images)
+agentgateway-system/agentgateway	cr.agentgateway.dev/controller:v1.7.0
+ate-system/ate-api-server	ghcr.io/kagent-dev/substrate/ateapi:v1.0.1
+ate-system/ate-controller	ghcr.io/kagent-dev/substrate/atecontroller:v1.0.1
+ate-system/ate-idp-server	ghcr.io/kagent-dev/substrate/ate-idp-server:v1.0.1
+ate-system/atenet-egress	cr.agentgateway.dev/agentgateway:v1.7.0@sha256:60216aafb03d37f94e952ff3d51d2f630a65b10ecaebdc0a864882f92610c45b
+ate-system/atenet-router	cr.agentgateway.dev/agentgateway:v1.7.0@sha256:60216aafb03d37f94e952ff3d51d2f630a65b10ecaebdc0a864882f92610c45b
+ate-system/k8s-credential-provider	ghcr.io/kagent-dev/substrate/kubernetes-secrets:v1.0.1
+ate-system/rustfs	rustfs/rustfs:1.0.3@sha256:9ca9559533b537d10482fe923288b676ad08f92a7069d9a17327fbae3cab688b
+kagent/kagent-controller	ghcr.io/kagent-dev/kagent/controller:1.0.1
+kagent/kagent-default	ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.1
+kagent/kagent-postgresql	postgres:18-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15
+kagent/kagent-tools	ghcr.io/kagent-dev/kagent/tools:0.3.0
+kagent/kagent-ui	ghcr.io/kagent-dev/kagent/ui:1.0.1
+ate-system/atelet	ghcr.io/kagent-dev/substrate/atelet:v1.0.1
+
+# mutating webhooks -> service -> images
+cert-manager-webhook	webhook.cert-manager.io	cert-manager/cert-manager-webhook
+filestorecsi-mutation-webhook.storage.k8s.io	filestorecsi-mutation-webhook.storage.k8s.io	-/https://localhost:22025/storageclasses
+gmp-operator.gmp-system.monitoring.googleapis.com	default.operatorconfigs.gmp-operator.gmp-system.monitoring.googleapis.com	gmp-system/gmp-operator
+kube-prometheus-stack-admission	prometheusrulemutate.monitoring.coreos.com	monitoring/kube-prometheus-stack-operator
+kyverno-policy-mutating-webhook-cfg	mutate-policy.kyverno.svc	kyverno/kyverno-svc
+kyverno-verify-mutating-webhook-cfg	monitor-webhooks.kyverno.svc	kyverno/kyverno-svc
+pod-ready.config.common-webhooks.networking.gke.io	pod-ready.common-webhooks.networking.gke.io	-/https://localhost:5443/webhook/pod-ready
+warden-mutating.config.common-webhooks.networking.gke.io	warden-mutating.common-webhooks.networking.gke.io	-/https://localhost:5443/webhook/warden-mutating
+cert-manager-webhook webhook.cert-manager.io images=us-central1-docker.pkg.dev/o-foundation-7e43/platform/images/quay.io/jetstack/cert-manager-webhook:v1.21.3 
+gmp-operator.gmp-system.monitoring.googleapis.com default.operatorconfigs.gmp-operator.gmp-system.monitoring.googleapis.com images=us-central1-artifactregistry.gcr.io/gke-release/gke-release/prometheus-engine/operator:v0.19.2-gke.2@sha256:b07807e8130ecc145c3f801d8659129114e897d7c47912e61d9d1e5411f98be5 
+kube-prometheus-stack-admission prometheusrulemutate.monitoring.coreos.com images=us-central1-docker.pkg.dev/o-foundation-7e43/platform/images/quay.io/prometheus-operator/prometheus-operator:v0.95.2 
+kyverno-policy-mutating-webhook-cfg mutate-policy.kyverno.svc images=unknown
+kyverno-verify-mutating-webhook-cfg monitor-webhooks.kyverno.svc images=unknown

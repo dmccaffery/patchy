@@ -60,7 +60,7 @@ spec:
         # Built FROM scratch by scripts/build-skill.sh, which rewrites this
         # placeholder digest. kagent rejects git and S3 skill sources with
         # GoldenActorCrashed, so OCI is the only working source.
-        oci: ghcr.io/bitwise-media-group/patchy-poc-skills@sha256:0000000000000000000000000000000000000000000000000000000000000000
+        oci: ghcr.io/bitwise-media-group/patchy-poc-skills@sha256:5c582231ef39babe0eba05ecc1195f1c61f9b4a938d8539dc2bcfcf22a7715f6
         path: patchy-workspace
 ---
 apiVersion: api.kagent.dev/v1alpha3
@@ -78,7 +78,7 @@ spec:
   skills:
     - name: patchy-workspace
       source:
-        oci: ghcr.io/bitwise-media-group/patchy-poc-skills@sha256:0000000000000000000000000000000000000000000000000000000000000000
+        oci: ghcr.io/bitwise-media-group/patchy-poc-skills@sha256:5c582231ef39babe0eba05ecc1195f1c61f9b4a938d8539dc2bcfcf22a7715f6
         path: patchy-workspace
 ---
 apiVersion: api.kagent.dev/v1alpha3

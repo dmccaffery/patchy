@@ -1,0 +1,66 @@
+# Agent
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"api.kagent.dev/v1alpha3","kind":"Agent","metadata":{"annotations":{},"name":"security-remediation-claude","namespace":"kagent"},"spec":{"egressPolicyRefs":[{"name":"patchy-workspace"}],"harnessRef":{"name":"patchy-claude"},"template":{"ref":{"name":"security-remediation-claude"}}}}
+  creationTimestamp: "2026-11-24T05:17:31Z"
+  generation: 1
+  name: security-remediation-claude
+  namespace: kagent
+  resourceVersion: "1795498145215327016"
+  uid: b0066415-651d-43a0-a22f-9637f09940d6
+spec:
+  egressPolicyRefs:
+  - name: patchy-workspace
+  harnessRef:
+    name: patchy-claude
+  template:
+    ref:
+      name: security-remediation-claude
+status:
+  conditions:
+  - lastTransitionTime: "2026-11-24T05:17:32Z"
+    message: Agent explicitly selects its template and harness
+    observedGeneration: 1
+    reason: Accepted
+    status: "True"
+    type: Accepted
+  - lastTransitionTime: "2026-11-24T05:17:33Z"
+    message: All requested egress grants are admitted
+    observedGeneration: 1
+    reason: Applied
+    status: "True"
+    type: EgressPoliciesApplied
+  - lastTransitionTime: "2026-11-24T05:17:34Z"
+    message: All runtime references resolved
+    observedGeneration: 1
+    reason: Resolved
+    status: "True"
+    type: ResolvedRefs
+  - lastTransitionTime: "2026-11-24T05:17:34Z"
+    message: Resolved configuration is compatible with the Harness
+    observedGeneration: 1
+    reason: Compatible
+    status: "True"
+    type: Compatible
+  - lastTransitionTime: "2026-11-24T05:29:05Z"
+    message: ActorTemplate golden snapshot is ready
+    observedGeneration: 1
+    reason: Ready
+    status: "True"
+    type: Ready
+  desiredRevision: 6ebf29eef097d55d87a32d401d870c923dbcb3350f9b1a6af3a8fda1f6249fb4
+  latestSuccessfulRevision: 6ebf29eef097d55d87a32d401d870c923dbcb3350f9b1a6af3a8fda1f6249fb4
+  observedGeneration: 1
+  workloadImage: ghcr.io/kagent-dev/kagent/claude-harness@sha256:111d28bc8552469b028d91ecd2352c9d44811aba07be12b1e6868db7948f904e
+# kagent and Substrate workloads in kagent (worker pods host the actors)
+NAME                                 READY   STATUS    RESTARTS   AGE   IP            NODE                              NOMINATED NODE   READINESS GATES
+kagent-controller-66978c4fd8-4b92b   1/1     Running   0          18m   172.16.0.21   gke-patchy-kagent-c2624882-5k3j   <none>           <none>
+kagent-default-7965d96fb5-wgtzp      1/1     Running   0          18m   172.16.0.24   gke-patchy-kagent-c2624882-5k3j   <none>           <none>
+kagent-postgresql-566dbb9bc5-7qj25   2/2     Running   0          19m   172.16.0.9    gke-patchy-kagent-c2624882-5k3j   <none>           <none>
+kagent-tools-5b7c6fbcc5-fvgh7        1/1     Running   0          18m   172.16.0.22   gke-patchy-kagent-c2624882-5k3j   <none>           <none>
+kagent-ui-5999c9c797-s2597           1/1     Running   0          18m   172.16.0.23   gke-patchy-kagent-c2624882-5k3j   <none>           <none>
+# Substrate actor templates
+error: the server doesn't have a resource type "actortemplates" in group "ate.dev"
